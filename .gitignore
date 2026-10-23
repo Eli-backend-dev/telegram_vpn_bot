@@ -1,0 +1,10 @@
+.env
+
+venv/
+database/
+# кеш  пайтон
+*.py[cod]
+*$py.class
+.vscode/
+__pycache__/
+*.pyc
