@@ -2,7 +2,7 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 
 from services.referral_service import count_invited_friends, save_invited_user
-from database.run_db import async_session  # Используем готовую фабрику сессий
+from database.postgres import async_session_engine  # Используем готовую фабрику сессий
 
 referral_router = Router()
 
@@ -15,7 +15,7 @@ async def cmd_start_with_ref(message: Message):
         referred_id = message.from_user.id
         
         # Исправлено: открываем сессию через async_session
-        async with async_session() as session:
+        async with async_session_engine() as session:
             # Вызываем сервис для регистрации связи
             success = await save_invited_user(session, referrer_id, referred_id)
             if success:
@@ -33,7 +33,7 @@ async def show_referrals_callback(callback: CallbackQuery):
     user_id = callback.from_user.id
     
     # Исправлено: используем переменную async_session вместо async_sessionmaker
-    async with async_session() as session:
+    async with async_session_engine() as session:
         invited_count = await count_invited_friends(session, user_id)
     
     bot_username = (await callback.bot.get_me()).username

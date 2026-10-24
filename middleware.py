@@ -8,10 +8,11 @@ import time
 from typing import Callable, Dict, Any, Awaitable
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject, User, Message, CallbackQuery
+
 import redis.asyncio as aioredis
-from sqlalchemy.ext.asyncio import async_sessionmaker
+from database.postgres import async_session_engine
 
-
+# redis
 class AntiFloodMiddleware(BaseMiddleware):
     """Тихий Anti-Flood: сбрасывает частые сообщения и клики по кнопкам"""
     def __init__(self, redis: aioredis, limit_seconds: int = 1):
@@ -42,21 +43,52 @@ class AntiFloodMiddleware(BaseMiddleware):
         return await handler(event, data)
                 
 
-        return await handler(event, data)
+  
 
 
-
+# postgres
 class DbSessionMiddleware(BaseMiddleware):
-    """Передаёт асинхронную сессию SQLAlchemy в data['session']"""
-    def __init__(self, session_pool: async_sessionmaker):
-        self.session_pool = session_pool
+
+  def __init__(self, async_session_engine):
+    self.async_session_engine = async_session_engine  # Внутри него уже зашит и адрес, и логика
+
+  async def __call__(
+      self,
+      handler: Callable[[TelegramObject, Dict[str, Any]], Awaitable[Any]],
+      event: TelegramObject,
+      data: Dict[str, Any],
+  ) -> Any:
+    async with self.async_session_engine() as session:
+      data["session"] = session
+      return await handler(event, data)
+
+
+
+from typing import Any, Awaitable, Callable, Dict
+from aiogram import BaseMiddleware
+from aiogram.types import Message, TelegramObject
+from config import ADMIN_IDS
+
+
+class MaintenanceMiddleware(BaseMiddleware):
 
     async def __call__(
         self,
         handler: Callable[[TelegramObject, Dict[str, Any]], Awaitable[Any]],
         event: TelegramObject,
-        data: Dict[str, Any]
+        data: Dict[str, Any],
     ) -> Any:
-        async with self.session_pool() as session:
-            data["session"] = session
-            return await handler(event, data)
+        # Проверяем, есть ли пользователь в объекте события
+        user = data.get("event_from_user")
+
+        if user and user.id not in ADMIN_IDS:
+            # Если событие — обычное сообщение, можно вежливо ответить
+            if isinstance(event, Message):
+                await event.answer(
+                    "🔧 Бот находится на техническом обслуживании. Доступ ограничен."
+                )
+            # Прерываем дальше обработку цепи handlers для чужих пользователей
+            return
+
+        # Если пользователь — админ/разработчик, пропускаем дальше
+        return await handler(event, data)

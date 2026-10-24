@@ -4,7 +4,6 @@ from datetime import datetime, timedelta
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from database.run_db import async_session  # Ваша фабрика сессий (async_sessionmaker)
 from database.models import Subscription
 
 

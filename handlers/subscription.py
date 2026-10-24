@@ -2,7 +2,7 @@ from aiogram.types import CallbackQuery
 from aiogram import F, Router
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from keyboards import get_tariffs_keyboard, get_main_keyboard, get_back_keyboard
+from keyboards import get_tariffs_keyboard
 
 
 subscription_router = Router()
