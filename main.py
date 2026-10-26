@@ -1,18 +1,18 @@
 import asyncio, redis, os
 from aiogram import Bot, Dispatcher
 from dotenv import load_dotenv
-import redis.asyncio as aioredis
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 
 
-from database.postgres import async_session_engine, engine
+from database.postgres import async_session, engine
 from database.redis import redis_client
 
 from handlers.start import start_router
 from handlers.demo import demo_router
 from handlers.subscription import subscription_router
 from handlers.referral import referral_router
+from handlers.my_podpiska import profile_router
 
 from middleware import AntiFloodMiddleware, DbSessionMiddleware
 from services.checker import check_expired_subscriptions
@@ -37,8 +37,8 @@ async def main():
     dp.update.middleware(AntiFloodMiddleware(redis=redis_client, limit_seconds=1))
 
     # 2. Сессия БД на внутреннем уровне (inner)
-    dp.message.middleware(DbSessionMiddleware(async_session_engine))
-    dp.callback_query.middleware(DbSessionMiddleware(async_session_engine))
+    dp.message.outer_middleware(DbSessionMiddleware(midd_async_session=async_session))
+    dp.callback_query.outer_middleware(DbSessionMiddleware(midd_async_session=async_session))
 
 
 
@@ -47,7 +47,7 @@ async def main():
 
     
 
-    dp.include_routers(start_router, subscription_router, demo_router, referral_router )
+    dp.include_routers(start_router, subscription_router, demo_router, referral_router, profile_router )
 
     scheduler = AsyncIOScheduler(timezone="Europe/Moscow")
     scheduler.add_job(check_expired_subscriptions, "interval", seconds=60)
@@ -58,7 +58,7 @@ async def main():
     try:
         await dp.start_polling(bot)
     finally:
-        await redis.close()
+        await redis_client.close()
         await engine.dispose()
 
 if __name__ == "__main__":

@@ -1,16 +1,16 @@
-# пишется класс-обработчик, который определяет логику: что сделать до выполнения хэндлера и что делать после.
+# склад 
 
 # 1. Проброс сессии Базы Данных (чтобы не открывать DB вручную в каждом хэндлере).
 # 2. Проверку / авторегистрацию пользователя в БД.
 # 3. Защиту от флуда
 
-import time
+
 from typing import Callable, Dict, Any, Awaitable
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject, User, Message, CallbackQuery
 
 import redis.asyncio as aioredis
-from database.postgres import async_session_engine
+
 
 # redis
 class AntiFloodMiddleware(BaseMiddleware):
@@ -49,8 +49,8 @@ class AntiFloodMiddleware(BaseMiddleware):
 # postgres
 class DbSessionMiddleware(BaseMiddleware):
 
-  def __init__(self, async_session_engine):
-    self.async_session_engine = async_session_engine  # Внутри него уже зашит и адрес, и логика
+  def __init__(self, midd_async_session):
+    self.midd_async_session = midd_async_session # Внутри него уже зашит и адрес, и логика
 
   async def __call__(
       self,
@@ -58,7 +58,7 @@ class DbSessionMiddleware(BaseMiddleware):
       event: TelegramObject,
       data: Dict[str, Any],
   ) -> Any:
-    async with self.async_session_engine() as session:
+    async with self.midd_async_session() as session:
       data["session"] = session
       return await handler(event, data)
 

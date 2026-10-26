@@ -11,6 +11,12 @@ def get_main_keyboard() -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="👥 Мои рефералы", callback_data="show_referrals")
+            ],
+            [
+                InlineKeyboardButton(text="Моя подписка", callback_data="profile")
+            ],
+            [
+                InlineKeyboardButton(text="English", callback_data="language")
             ]
            
             

@@ -2,7 +2,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 
-from database.postgres import async_session_engine  # Ваша фабрика сессий (async_sessionmaker)
+from database.postgres import async_session
 from database.models import Subscription
 
 async def check_expired_subscriptions():
@@ -10,11 +10,9 @@ async def check_expired_subscriptions():
     Фоновая задача: проверяет все подписки, у которых истек срок действия,
     и отключает их (is_active = False).
     """
-    async with async_session_engine() as session:
+    async with async_session() as session:
         now = datetime.now()
         
-        # 1. Ищем все подписки, которые еще активны (is_active = True),
-        # но время их окончания (expires_at) уже прошло.
         stmt = select(Subscription).where(
             Subscription.expires_at < now,
             Subscription.is_active == True
