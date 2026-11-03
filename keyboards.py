@@ -1,4 +1,5 @@
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 def get_main_keyboard() -> InlineKeyboardMarkup:
     keyboard = InlineKeyboardMarkup(
@@ -13,10 +14,10 @@ def get_main_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="👥 Мои рефералы", callback_data="show_referrals")
             ],
             [
-                InlineKeyboardButton(text="Моя подписка", callback_data="profile")
+                InlineKeyboardButton(text="🌐 Моя подписка", callback_data="profile")
             ],
             [
-                InlineKeyboardButton(text="English", callback_data="language")
+                InlineKeyboardButton(text="Техническая поддержка", callback_data="tech_support")
             ]
            
             
@@ -25,28 +26,50 @@ def get_main_keyboard() -> InlineKeyboardMarkup:
     return keyboard
 
 
-TARIFFS = {
-    "tariff_1m": {"title": "1 месяц — 150 руб.", "days": 30},
-    "tariff_3m": {"title": "3 месяца — 400 руб.", "days": 90},
-    "tariff_1y": {"title": "1 год — 1200 руб.", "days": 365},
+
+
+TARIFFSSTARS = {
+    "tariff_1m": {"title": "1 месяц", "days": 30, "price": 100},  
+    "tariff_3m": {"title": "3 месяца", "days": 90, "price": 250},
+    "tariff_1y": {"title": "1 год", "days": 365, "price": 800},
 }
 
-def get_tariffs_keyboard() -> InlineKeyboardMarkup:
-    """Генерирует клавиатуру с тарифами на основе словаря TARIFFS"""
-    buttons = []
-    
-    # Создаем кнопку для каждого тарифа из словаря
+TARIFFSCRYPTO = {
+    "tariff_1m": {"title": "1 месяц", "days": 30, "price": 2.0},  
+    "tariff_3m": {"title": "3 месяца", "days": 90, "price": 5.0},
+    "tariff_1y": {"title": "1 год", "days": 365, "price": 15.0},
+}
 
-    for code, info in TARIFFS.items():
-        buttons.append([
-            InlineKeyboardButton(text=info["title"], callback_data=code)
-        ])
 
-    buttons.append([
-        InlineKeyboardButton(text="⬅️ Назад в меню", callback_data="back_to_main")
-    ])
-    
-    return InlineKeyboardMarkup(inline_keyboard=buttons)
+
+def get_payment_methods_keyboard() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text="⭐ Telegram Stars", callback_data="pay_method:stars")
+    builder.button(text="🪙 Криптовалюта", callback_data="pay_method:crypto")
+    builder.button(text="⬅️ Назад в меню", callback_data="back_to_main")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+def get_stars_tariffs_keyboard() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    for tariff_code, data in TARIFFSSTARS.items():
+        builder.button(text=f"⭐ {data['title']} — {data['price']} звезд", callback_data=f"tariff:stars:{tariff_code}")
+    builder.button(text="⬅️ К выбору оплаты", callback_data="buy_vpn")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+def get_crypto_tariffs_keyboard() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    for tariff_code, data in TARIFFSCRYPTO.items():
+        builder.button(text=f"🪙 {data['title']} — {data['price']} USDT", callback_data=f"tariff:crypto:{tariff_code}")
+    builder.button(text="⬅️ К выбору оплаты", callback_data="buy_vpn")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+
 
 
 
@@ -57,3 +80,20 @@ def get_back_keyboard(callback_data: str = "back_to_main") -> InlineKeyboardMark
             [InlineKeyboardButton(text="⬅️ Назад", callback_data=callback_data)]
         ]
     )
+
+
+def get_support_keyboard() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    
+    # Кнопка 1: Ссылка на вашу группу/канал
+    builder.button(
+        text="📢 Наш канал / Группа", 
+        url="https://t.me/+6wEIBkfeLZZmYmQy"
+    )
+    
+    builder.button(text="⬅️ Назад в меню", callback_data="back_to_main")
+
+    # Располагаем кнопки друг под другом (по 1 в строке)
+    builder.adjust(1)
+    
+    return builder.as_markup()

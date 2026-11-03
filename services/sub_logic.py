@@ -8,12 +8,7 @@ from database.models import Subscription
 
 
 
-async def add_subscription_and_time(
-    session: AsyncSession, 
-    user_id: int, 
-    tariff_name: str, 
-    days: int
-) -> datetime:
+async def add_subscription_and_time(session: AsyncSession, user_id: int, tariff_name: str, days: int) -> datetime:
     now = datetime.now()
     
     result = await session.execute(
@@ -60,7 +55,7 @@ async def check_user_has_tariff(session: AsyncSession, user_id: int, tariff_name
 
 
 
-async def get_active_subscription_end(session: AsyncSession, user_id: int) -> datetime | None:
+async def get_active_subscription_end(session: AsyncSession, user_id: int ) -> datetime | None:
     """
     Возвращает дату окончания самой последней активной подписки пользователя,
     либо None, если активных подписок нет.

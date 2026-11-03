@@ -9,14 +9,13 @@ from typing import Callable, Dict, Any, Awaitable
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject, User, Message, CallbackQuery
 
-import redis.asyncio as aioredis
-
 
 # redis
 class AntiFloodMiddleware(BaseMiddleware):
-    """Тихий Anti-Flood: сбрасывает частые сообщения и клики по кнопкам"""
-    def __init__(self, redis: aioredis, limit_seconds: int = 1):
-        self.redis = redis
+    """Тихий Anti-Flood: сбрасывает частые сообщения и клики по кнопкам за 1 запрос к Redis"""
+    def __init__(self, redis_client = None, redis=None, limit_seconds: int = 1):
+        # Если передали redis (из main.py), используем его, иначе берём redis_client
+        self.redis = redis if redis is not None else redis_client
         self.limit = int(limit_seconds)
 
     async def __call__(
@@ -30,20 +29,17 @@ class AntiFloodMiddleware(BaseMiddleware):
         if user:
             key = f"flood:{user.id}"
             
-            # Проверяем наличие ключа через безопасный метод exists
-            exists = await self.redis.exists(key)
-            if exists:
+            # Атомарно пытаемся установить ключ. 
+            # Если ключа не было, set вернет True (или значение), и мы пропустим дальше.
+            # Если ключ уже есть (флаг nx=True), set вернет None, значит — флуд!
+            is_new = await self.redis.set(key, "1", ex=self.limit, nx=True)
+            
+            if not is_new:
                 if isinstance(event, CallbackQuery):
-                    await event.answer() # Тихо гасим крутящийся значок на кнопке
-                return
-
-            # Устанавливаем блокировку с помощью setex без конфликтующих флагов
-            await self.redis.setex(key, self.limit, "1")
+                    await event.answer()  # Тихо гасим крутящийся значок на кнопке
+                return  # Прерываем обработку (сообщение/клик сбрасываются)
 
         return await handler(event, data)
-                
-
-  
 
 
 # postgres

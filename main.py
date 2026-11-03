@@ -1,3 +1,6 @@
+from rich import traceback
+traceback.install()
+
 import asyncio, redis, os
 from aiogram import Bot, Dispatcher
 from dotenv import load_dotenv
@@ -13,6 +16,7 @@ from handlers.demo import demo_router
 from handlers.subscription import subscription_router
 from handlers.referral import referral_router
 from handlers.my_podpiska import profile_router
+from handlers.support import support_router
 
 from middleware import AntiFloodMiddleware, DbSessionMiddleware
 from services.checker import check_expired_subscriptions
@@ -47,7 +51,7 @@ async def main():
 
     
 
-    dp.include_routers(start_router, subscription_router, demo_router, referral_router, profile_router )
+    dp.include_routers(start_router, subscription_router, demo_router, referral_router, profile_router, support_router )
 
     scheduler = AsyncIOScheduler(timezone="Europe/Moscow")
     scheduler.add_job(check_expired_subscriptions, "interval", seconds=60)

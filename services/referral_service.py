@@ -33,7 +33,7 @@ async def save_invited_user(session: AsyncSession, referrer_id: int, referred_id
 
 
 
-async def add_bonus_to_referrer(session: AsyncSession, referrer_id: int, bonus_days: int = 7) -> None:
+async def add_bonus_to_referrer(session: AsyncSession, referrer_id: int, bonus_days: int = 5) -> None:
     """
     Начисляет бонусные дни пользователю, который пригласил друга.
     Делегирует работу по добавлению времени в sub_service.
