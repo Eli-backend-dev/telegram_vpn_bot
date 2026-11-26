@@ -23,7 +23,6 @@ async def cmd_start(message: Message, session: AsyncSession):
   await message.answer(text, parse_mode="HTML", reply_markup=get_main_keyboard())
 
 
-# 3. Хэндлер на кнопку «Назад» (РЕДАКТИРУЕТ текущее сообщение)
 @start_router.callback_query(F.data == "back_to_main")
 async def process_back_to_main(callback: CallbackQuery):
     text = get_text("main_menu")
