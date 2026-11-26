@@ -2,7 +2,6 @@
 
 venv/
 database/
-# кеш  пайтон
 *.py[cod]
 *$py.class
 .vscode/
