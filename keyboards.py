@@ -85,7 +85,7 @@ def get_back_keyboard(callback_data: str = "back_to_main") -> InlineKeyboardMark
 def get_support_keyboard() -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     
-    # Кнопка 1: Ссылка на вашу группу/канал
+    
     builder.button(
         text="📢 Наш канал / Группа", 
         url="https://t.me/+6wEIBkfeLZZmYmQy"
@@ -93,7 +93,7 @@ def get_support_keyboard() -> InlineKeyboardMarkup:
     
     builder.button(text="⬅️ Назад в меню", callback_data="back_to_main")
 
-    # Располагаем кнопки друг под другом (по 1 в строке)
+    
     builder.adjust(1)
     
     return builder.as_markup()
